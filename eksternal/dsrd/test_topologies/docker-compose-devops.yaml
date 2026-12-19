@@ -1,0 +1,118 @@
+
+
+version: "3.8"
+
+networks:
+  public:
+    driver: bridge
+  ci-network:
+    driver: bridge
+  registry-net:
+    driver: bridge
+  scan-net:
+    driver: bridge
+  data-tier:
+    driver: bridge
+
+services:
+  apache:
+    image: httpd:2.4
+    ports:
+      - "443:443"
+      - "80:80"
+    networks:
+      - public
+      - ci-network
+
+  gitlab:
+    image: gitlab/gitlab-ce:16.6.0-ce.0
+    ports:
+      - "8443:443"
+    networks:
+      - public
+      - ci-network
+      - data-tier
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    networks:
+      - public
+      - ci-network
+
+  # === CI/CD Pipeline ===
+  jenkins:
+    image: jenkins/jenkins:2.426-lts
+    networks:
+      - ci-network
+      - registry-net
+      - scan-net
+
+  sonarqube:
+    image: sonarqube:10.3-community
+    networks:
+      - ci-network
+      - scan-net
+      - data-tier
+
+  nexus:
+    image: sonatype/nexus3:3.62.0
+    networks:
+      - ci-network
+      - registry-net
+
+  # === Container Registry & Scanning ===
+  harbor:
+    image: nginx:1.25
+    networks:
+      - registry-net
+      - data-tier
+
+  traefik:
+    image: traefik:v2.10
+    networks:
+      - registry-net
+      - ci-network
+
+  # === Data Layer (targets) ===
+  postgres:
+    image: postgres:16
+    networks:
+      - data-tier
+
+  mariadb:
+    image: mariadb:11.2
+    networks:
+      - data-tier
+
+  redis:
+    image: redis:7.2
+    networks:
+      - data-tier
+      - ci-network
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    networks:
+      - data-tier
+      - scan-net
+
+  vault:
+    image: hashicorp/vault:1.15
+    networks:
+      - data-tier
+      - ci-network
+
+  minio:
+    image: minio/minio:latest
+    networks:
+      - data-tier
+      - registry-net
+
+  # === Monitoring ===
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    networks:
+      - ci-network
+      - scan-net

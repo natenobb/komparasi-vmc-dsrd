@@ -1,0 +1,307 @@
+{
+  
+  "name": "solarwinds-sunburst-2020",
+  "project_id": "sunburst-001",
+  "revision": 1,
+  "version": "2.2.0",
+  "type": "topology",
+  "topology": {
+    "nodes": [
+      {
+        "name": "Internet",
+        "node_id": "internet-01",
+        "node_type": "cloud",
+        "x": -400,
+        "y": 0,
+        "properties": {
+          "_info": "C2 server connection point"
+        }
+      },
+      {
+        "name": "FW-Perimeter",
+        "node_id": "fw-01",
+        "node_type": "qemu",
+        "x": -250,
+        "y": 0,
+        "properties": {
+          "_info": "Perimeter firewall - user provides image",
+          "_required_image": "paloalto-panos.qcow2 OR fortinet-fortigate.qcow2",
+          "ram": 4096
+        }
+      },
+      {
+        "name": "Core-Switch",
+        "node_id": "sw-core-01",
+        "node_type": "ethernet_switch",
+        "x": -100,
+        "y": 0
+      },
+      {
+        "name": "Orion-Server",
+        "node_id": "orion-01",
+        "node_type": "qemu",
+        "x": 50,
+        "y": -100,
+        "properties": {
+          "_info": "SolarWinds Orion 2020.2.1 - COMPROMISED entry point",
+          "_required_image": "windows-server-2016.qcow2",
+          "_software": "SolarWinds Orion 2020.2.1",
+          "ram": 8192,
+          "entry_point": "true"
+        }
+      },
+      {
+        "name": "DC-Primary",
+        "node_id": "dc-01",
+        "node_type": "qemu",
+        "x": 200,
+        "y": -150,
+        "properties": {
+          "_info": "Active Directory Domain Controller",
+          "_required_image": "windows-server-2019.qcow2",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "DC-Secondary",
+        "node_id": "dc-02",
+        "node_type": "qemu",
+        "x": 200,
+        "y": -50,
+        "properties": {
+          "_required_image": "windows-server-2019.qcow2",
+          "ram": 8192
+        }
+      },
+      {
+        "name": "Exchange-Server",
+        "node_id": "exchange-01",
+        "node_type": "qemu",
+        "x": 350,
+        "y": -100,
+        "properties": {
+          "_info": "Microsoft Exchange 2016/2019",
+          "_required_image": "windows-server-2016.qcow2",
+          "_software": "Exchange Server 2016",
+          "ram": 16384,
+          "target": "true"
+        }
+      },
+      {
+        "name": "ADFS-Server",
+        "node_id": "adfs-01",
+        "node_type": "qemu",
+        "x": 350,
+        "y": 0,
+        "properties": {
+          "_info": "AD Federation Services - Golden SAML target",
+          "_required_image": "windows-server-2019.qcow2",
+          "ram": 4096,
+          "target": "true"
+        }
+      },
+      {
+        "name": "Azure-AD-Connect",
+        "node_id": "aad-01",
+        "node_type": "cloud",
+        "x": 500,
+        "y": -50,
+        "properties": {
+          "_info": "Hybrid identity - syncs to Azure AD/M365",
+          "target": "true"
+        }
+      },
+      {
+        "name": "File-Server",
+        "node_id": "file-01",
+        "node_type": "qemu",
+        "x": 50,
+        "y": 100,
+        "properties": {
+          "_required_image": "windows-server-2016.qcow2",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "SQL-Server",
+        "node_id": "sql-01",
+        "node_type": "qemu",
+        "x": 200,
+        "y": 100,
+        "properties": {
+          "_info": "SQL Server 2017",
+          "_required_image": "windows-server-2016.qcow2",
+          "_software": "SQL Server 2017",
+          "ram": 16384,
+          "target": "true"
+        }
+      },
+      {
+        "name": "Workstations",
+        "node_id": "ws-01",
+        "node_type": "qemu",
+        "x": -100,
+        "y": 150,
+        "properties": {
+          "_required_image": "windows-10.qcow2",
+          "ram": 4096
+        }
+      },
+      {
+        "name": "SIEM",
+        "node_id": "siem-01",
+        "node_type": "qemu",
+        "x": 50,
+        "y": 0,
+        "properties": {
+          "_info": "SIEM monitored by Orion",
+          "_required_image": "splunk-enterprise.ova OR centos.qcow2",
+          "ram": 16384
+        }
+      },
+      {
+        "name": "VPN-Gateway",
+        "node_id": "vpn-01",
+        "node_type": "qemu",
+        "x": -250,
+        "y": 100,
+        "properties": {
+          "_required_image": "cisco-anyconnect.qcow2 OR openvpn.qcow2",
+          "ram": 2048
+        }
+      }
+    ],
+    "links": [
+      {
+        "link_id": "link-01",
+        "nodes": [
+          {"node_id": "internet-01", "port_number": 0},
+          {"node_id": "fw-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-02",
+        "nodes": [
+          {"node_id": "fw-01", "port_number": 1},
+          {"node_id": "sw-core-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-03",
+        "nodes": [
+          {"node_id": "sw-core-01", "port_number": 1},
+          {"node_id": "orion-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-04",
+        "nodes": [
+          {"node_id": "orion-01", "port_number": 1},
+          {"node_id": "dc-01", "port_number": 0}
+        ],
+        "_comment": "Orion monitors DC - attack pivot point"
+      },
+      {
+        "link_id": "link-05",
+        "nodes": [
+          {"node_id": "dc-01", "port_number": 1},
+          {"node_id": "dc-02", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-06",
+        "nodes": [
+          {"node_id": "dc-01", "port_number": 2},
+          {"node_id": "exchange-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-07",
+        "nodes": [
+          {"node_id": "dc-01", "port_number": 3},
+          {"node_id": "adfs-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-08",
+        "nodes": [
+          {"node_id": "adfs-01", "port_number": 1},
+          {"node_id": "aad-01", "port_number": 0}
+        ],
+        "_comment": "Golden SAML to Cloud"
+      },
+      {
+        "link_id": "link-09",
+        "nodes": [
+          {"node_id": "sw-core-01", "port_number": 2},
+          {"node_id": "file-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-10",
+        "nodes": [
+          {"node_id": "sw-core-01", "port_number": 3},
+          {"node_id": "sql-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-11",
+        "nodes": [
+          {"node_id": "sw-core-01", "port_number": 4},
+          {"node_id": "ws-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-12",
+        "nodes": [
+          {"node_id": "sw-core-01", "port_number": 5},
+          {"node_id": "siem-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-13",
+        "nodes": [
+          {"node_id": "orion-01", "port_number": 2},
+          {"node_id": "siem-01", "port_number": 1}
+        ]
+      },
+      {
+        "link_id": "link-14",
+        "nodes": [
+          {"node_id": "fw-01", "port_number": 2},
+          {"node_id": "vpn-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-15",
+        "nodes": [
+          {"node_id": "vpn-01", "port_number": 1},
+          {"node_id": "sw-core-01", "port_number": 6}
+        ]
+      },
+      {
+        "link_id": "link-16",
+        "nodes": [
+          {"node_id": "orion-01", "port_number": 3},
+          {"node_id": "file-01", "port_number": 1}
+        ]
+      },
+      {
+        "link_id": "link-17",
+        "nodes": [
+          {"node_id": "orion-01", "port_number": 4},
+          {"node_id": "sql-01", "port_number": 1}
+        ]
+      },
+      {
+        "link_id": "link-18",
+        "nodes": [
+          {"node_id": "exchange-01", "port_number": 1},
+          {"node_id": "aad-01", "port_number": 1}
+        ]
+      }
+    ]
+  }
+}

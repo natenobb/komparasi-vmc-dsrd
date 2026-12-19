@@ -1,0 +1,159 @@
+{
+    "name": "Enterprise Network Lab",
+    "project_id": "test-project-001",
+    "revision": 9,
+    "type": "topology",
+    "version": "2.2.43",
+    "topology": {
+        "computes": [],
+        "drawings": [],
+        "nodes": [
+            {
+                "node_id": "internet",
+                "name": "Internet",
+                "node_type": "cloud",
+                "symbol": ":/symbols/cloud.svg"
+            },
+            {
+                "node_id": "fw-external",
+                "name": "FW-External",
+                "node_type": "qemu",
+                "symbol": ":/symbols/firewall.svg",
+                "properties": {
+                    "hda_disk_image": "fortios-7.2.4.qcow2",
+                    "ram": 2048
+                }
+            },
+            {
+                "node_id": "core-switch",
+                "name": "Core-Switch",
+                "node_type": "qemu",
+                "symbol": ":/symbols/multilayer_switch.svg",
+                "properties": {
+                    "hda_disk_image": "vios-adventerprisek9-m.spa.159-3.m3.qcow2",
+                    "ram": 768
+                }
+            },
+            {
+                "node_id": "dmz-switch",
+                "name": "DMZ-Switch",
+                "node_type": "ethernet_switch",
+                "symbol": ":/symbols/ethernet_switch.svg"
+            },
+            {
+                "node_id": "web-server",
+                "name": "Web-Server",
+                "node_type": "docker",
+                "symbol": ":/symbols/docker_guest.svg",
+                "properties": {
+                    "image": "nginx:1.24-alpine"
+                }
+            },
+            {
+                "node_id": "app-server",
+                "name": "App-Server",
+                "node_type": "docker",
+                "symbol": ":/symbols/docker_guest.svg",
+                "properties": {
+                    "image": "tomcat:9.0"
+                }
+            },
+            {
+                "node_id": "db-server",
+                "name": "DB-Server",
+                "node_type": "docker",
+                "symbol": ":/symbols/docker_guest.svg",
+                "properties": {
+                    "image": "postgres:15.3"
+                }
+            },
+            {
+                "node_id": "jenkins",
+                "name": "Jenkins-CI",
+                "node_type": "docker",
+                "symbol": ":/symbols/docker_guest.svg",
+                "properties": {
+                    "image": "jenkins/jenkins:2.426"
+                }
+            },
+            {
+                "node_id": "internal-switch",
+                "name": "Internal-Switch",
+                "node_type": "ethernet_switch",
+                "symbol": ":/symbols/ethernet_switch.svg"
+            }
+        ],
+        "links": [
+            {
+                "link_id": "link-1",
+                "nodes": [
+                    {"node_id": "internet", "port_number": 0},
+                    {"node_id": "fw-external", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-2",
+                "nodes": [
+                    {"node_id": "fw-external", "port_number": 1},
+                    {"node_id": "core-switch", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-3",
+                "nodes": [
+                    {"node_id": "core-switch", "port_number": 1},
+                    {"node_id": "dmz-switch", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-4",
+                "nodes": [
+                    {"node_id": "dmz-switch", "port_number": 1},
+                    {"node_id": "web-server", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-5",
+                "nodes": [
+                    {"node_id": "core-switch", "port_number": 2},
+                    {"node_id": "internal-switch", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-6",
+                "nodes": [
+                    {"node_id": "internal-switch", "port_number": 1},
+                    {"node_id": "app-server", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-7",
+                "nodes": [
+                    {"node_id": "internal-switch", "port_number": 2},
+                    {"node_id": "db-server", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-8",
+                "nodes": [
+                    {"node_id": "internal-switch", "port_number": 3},
+                    {"node_id": "jenkins", "port_number": 0}
+                ]
+            },
+            {
+                "link_id": "link-9",
+                "nodes": [
+                    {"node_id": "web-server", "port_number": 1},
+                    {"node_id": "app-server", "port_number": 1}
+                ]
+            },
+            {
+                "link_id": "link-10",
+                "nodes": [
+                    {"node_id": "app-server", "port_number": 2},
+                    {"node_id": "db-server", "port_number": 1}
+                ]
+            }
+        ]
+    }
+}

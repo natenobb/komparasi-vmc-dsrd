@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# data besar: disimpan lokal, identitasnya dicatat di catatan pelaksanaan
+data/mentah/*
+!data/mentah/.gitkeep
+.venv/

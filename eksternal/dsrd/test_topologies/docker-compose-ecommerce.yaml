@@ -1,0 +1,114 @@
+
+
+version: "3.8"
+
+networks:
+  dmz:
+    driver: bridge
+  app-tier:
+    driver: bridge
+  data-tier:
+    driver: bridge
+  monitoring:
+    driver: bridge
+
+services:
+
+  nginx:
+    image: nginx:1.25
+    ports:
+      - "443:443"
+      - "80:80"
+    networks:
+      - dmz
+      - app-tier
+
+  kong:
+    image: kong:3.4
+    ports:
+      - "8000:8000"
+    networks:
+      - dmz
+      - app-tier
+
+  # === Application Tier ===
+  keycloak:
+    image: keycloak/keycloak:22.0
+    networks:
+      - app-tier
+      - data-tier
+
+  tomcat:
+    image: tomcat:10.1
+    networks:
+      - app-tier
+      - data-tier
+
+  php:
+    image: php:8.2-fpm
+    networks:
+      - app-tier
+      - data-tier
+
+  django:
+    image: python:3.12-slim
+    networks:
+      - app-tier
+      - data-tier
+
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    networks:
+      - app-tier
+
+  memcached:
+    image: memcached:1.6
+    networks:
+      - app-tier
+
+  postgres:
+    image: postgres:16
+    networks:
+      - data-tier
+
+  mariadb:
+    image: mariadb:11.2
+    networks:
+      - data-tier
+
+  mongodb:
+    image: mongo:7.0
+    networks:
+      - data-tier
+
+  redis:
+    image: redis:7.2
+    networks:
+      - app-tier
+      - data-tier
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    networks:
+      - data-tier
+
+  vault:
+    image: hashicorp/vault:1.15
+    networks:
+      - data-tier
+      - app-tier
+
+  # === Monitoring ===
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    networks:
+      - monitoring
+      - app-tier
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    networks:
+      - monitoring
+      - dmz

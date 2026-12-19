@@ -1,0 +1,446 @@
+{
+  
+  "name": "xortigate-fortigate-2024",
+  "project_id": "fortigate-001",
+  "revision": 1,
+  "version": "2.2.0",
+  "type": "topology",
+  "topology": {
+    "nodes": [
+      {
+        "name": "Internet",
+        "node_id": "internet-01",
+        "node_type": "cloud",
+        "x": -400,
+        "y": 0,
+        "properties": {
+          "_info": "Attacker source - scanning and exploitation"
+        }
+      },
+      {
+        "name": "FortiGate-Primary",
+        "node_id": "fg-primary",
+        "node_type": "qemu",
+        "x": -200,
+        "y": 0,
+        "properties": {
+          "_info": "FortiGate firewall - PRIMARY entry point",
+          "_vendor": "fortinet",
+          "_product": "fortios",
+          "_version": "7.2.4",
+          "ram": 2048,
+          "entry_point": "true"
+        }
+      },
+      {
+        "name": "FortiGate-Secondary",
+        "node_id": "fg-secondary",
+        "node_type": "qemu",
+        "x": -200,
+        "y": 100,
+        "properties": {
+          "_info": "FortiGate HA secondary",
+          "_vendor": "fortinet",
+          "_product": "fortios",
+          "_version": "7.2.4",
+          "ram": 2048
+        }
+      },
+      {
+        "name": "FortiManager",
+        "node_id": "fmg-01",
+        "node_type": "qemu",
+        "x": 100,
+        "y": -150,
+        "properties": {
+          "_info": "Centralized FortiGate management - high value target",
+          "_vendor": "fortinet",
+          "_product": "fortimanager",
+          "_version": "7.2.0",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "FortiAnalyzer",
+        "node_id": "faz-01",
+        "node_type": "qemu",
+        "x": 100,
+        "y": -50,
+        "properties": {
+          "_info": "Centralized logging - evidence deletion target",
+          "_vendor": "fortinet",
+          "_product": "fortianalyzer",
+          "_version": "7.2.0",
+          "ram": 8192
+        }
+      },
+      {
+        "name": "DMZ-Switch",
+        "node_id": "sw-dmz",
+        "node_type": "ethernet_switch",
+        "x": 0,
+        "y": 50
+      },
+      {
+        "name": "Web-Server",
+        "node_id": "web-01",
+        "node_type": "qemu",
+        "x": 100,
+        "y": 50,
+        "properties": {
+          "_info": "Public web server",
+          "_vendor": "f5",
+          "_product": "nginx",
+          "_version": "1.24",
+          "ram": 2048
+        }
+      },
+      {
+        "name": "Mail-Gateway",
+        "node_id": "mail-01",
+        "node_type": "qemu",
+        "x": 100,
+        "y": 150,
+        "properties": {
+          "_vendor": "fortinet",
+          "_product": "fortimail",
+          "_version": "7.2",
+          "ram": 4096
+        }
+      },
+      {
+        "name": "Core-Switch",
+        "node_id": "sw-core",
+        "node_type": "ethernet_switch",
+        "x": 200,
+        "y": 0
+      },
+      {
+        "name": "Internal-Firewall",
+        "node_id": "fw-int",
+        "node_type": "qemu",
+        "x": 300,
+        "y": 0,
+        "properties": {
+          "_info": "Internal segmentation firewall",
+          "_vendor": "fortinet",
+          "_product": "fortios",
+          "_version": "7.0.12",
+          "ram": 2048
+        }
+      },
+      {
+        "name": "Domain-Controller",
+        "node_id": "dc-01",
+        "node_type": "qemu",
+        "x": 450,
+        "y": -100,
+        "properties": {
+          "_info": "Active Directory - primary lateral movement target",
+          "_vendor": "microsoft",
+          "_product": "windows_server",
+          "_version": "2022",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "Exchange-Server",
+        "node_id": "exchange-01",
+        "node_type": "qemu",
+        "x": 450,
+        "y": 0,
+        "properties": {
+          "_info": "Email server - data exfiltration target",
+          "_vendor": "microsoft",
+          "_product": "exchange_server",
+          "_version": "2019",
+          "ram": 16384,
+          "target": "true"
+        }
+      },
+      {
+        "name": "File-Server",
+        "node_id": "file-01",
+        "node_type": "qemu",
+        "x": 450,
+        "y": 100,
+        "properties": {
+          "_vendor": "microsoft",
+          "_product": "windows_server",
+          "_version": "2019",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "SQL-Server",
+        "node_id": "sql-01",
+        "node_type": "qemu",
+        "x": 450,
+        "y": 200,
+        "properties": {
+          "_info": "Database - PII target",
+          "_vendor": "microsoft",
+          "_product": "sql_server",
+          "_version": "2019",
+          "ram": 16384,
+          "target": "true"
+        }
+      },
+      {
+        "name": "VPN-Segment",
+        "node_id": "vpn-seg",
+        "node_type": "ethernet_switch",
+        "x": -100,
+        "y": 150,
+        "properties": {
+          "_info": "SSL-VPN user segment"
+        }
+      },
+      {
+        "name": "Backup-Server",
+        "node_id": "backup-01",
+        "node_type": "qemu",
+        "x": 300,
+        "y": 150,
+        "properties": {
+          "_info": "Backup - ransomware operators delete backups first",
+          "_vendor": "veeam",
+          "_product": "backup_and_replication",
+          "_version": "12",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "ESXi-Host",
+        "node_id": "esxi-01",
+        "node_type": "qemu",
+        "x": 300,
+        "y": 250,
+        "properties": {
+          "_info": "VMware ESXi - infrastructure target",
+          "_vendor": "vmware",
+          "_product": "esxi",
+          "_version": "8.0",
+          "ram": 8192,
+          "target": "true"
+        }
+      },
+      {
+        "name": "vCenter",
+        "node_id": "vcenter-01",
+        "node_type": "qemu",
+        "x": 300,
+        "y": 350,
+        "properties": {
+          "_info": "VMware vCenter - full infrastructure control",
+          "_vendor": "vmware",
+          "_product": "vcenter_server",
+          "_version": "8.0",
+          "ram": 16384,
+          "target": "true"
+        }
+      },
+      {
+        "name": "Jump-Server",
+        "node_id": "jump-01",
+        "node_type": "qemu",
+        "x": 200,
+        "y": -100,
+        "properties": {
+          "_vendor": "microsoft",
+          "_product": "windows_server",
+          "_version": "2022",
+          "ram": 4096
+        }
+      },
+      {
+        "name": "SIEM",
+        "node_id": "siem-01",
+        "node_type": "qemu",
+        "x": 200,
+        "y": -200,
+        "properties": {
+          "_info": "Security monitoring",
+          "_vendor": "splunk",
+          "_product": "splunk",
+          "_version": "9.1",
+          "ram": 16384
+        }
+      }
+    ],
+    "links": [
+      {
+        "link_id": "link-01",
+        "nodes": [
+          {"node_id": "internet-01", "port_number": 0},
+          {"node_id": "fg-primary", "port_number": 0}
+        ],
+        "_comment": "WAN connection"
+      },
+      {
+        "link_id": "link-02",
+        "nodes": [
+          {"node_id": "fg-primary", "port_number": 1},
+          {"node_id": "fg-secondary", "port_number": 1}
+        ],
+        "_comment": "HA heartbeat"
+      },
+      {
+        "link_id": "link-03",
+        "nodes": [
+          {"node_id": "fg-primary", "port_number": 2},
+          {"node_id": "sw-dmz", "port_number": 0}
+        ],
+        "_comment": "DMZ interface"
+      },
+      {
+        "link_id": "link-04",
+        "nodes": [
+          {"node_id": "sw-dmz", "port_number": 1},
+          {"node_id": "web-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-05",
+        "nodes": [
+          {"node_id": "sw-dmz", "port_number": 2},
+          {"node_id": "mail-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-06",
+        "nodes": [
+          {"node_id": "fg-primary", "port_number": 3},
+          {"node_id": "sw-core", "port_number": 0}
+        ],
+        "_comment": "Internal interface"
+      },
+      {
+        "link_id": "link-07",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 1},
+          {"node_id": "fw-int", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-08",
+        "nodes": [
+          {"node_id": "fw-int", "port_number": 1},
+          {"node_id": "dc-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-09",
+        "nodes": [
+          {"node_id": "fw-int", "port_number": 2},
+          {"node_id": "exchange-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-10",
+        "nodes": [
+          {"node_id": "fw-int", "port_number": 3},
+          {"node_id": "file-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-11",
+        "nodes": [
+          {"node_id": "fw-int", "port_number": 4},
+          {"node_id": "sql-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-12",
+        "nodes": [
+          {"node_id": "fg-primary", "port_number": 4},
+          {"node_id": "vpn-seg", "port_number": 0}
+        ],
+        "_comment": "SSL-VPN interface"
+      },
+      {
+        "link_id": "link-13",
+        "nodes": [
+          {"node_id": "vpn-seg", "port_number": 1},
+          {"node_id": "sw-core", "port_number": 2}
+        ]
+      },
+      {
+        "link_id": "link-14",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 3},
+          {"node_id": "fmg-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-15",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 4},
+          {"node_id": "faz-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-16",
+        "nodes": [
+          {"node_id": "fmg-01", "port_number": 1},
+          {"node_id": "fg-primary", "port_number": 5}
+        ],
+        "_comment": "FortiManager to FortiGate management"
+      },
+      {
+        "link_id": "link-17",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 5},
+          {"node_id": "backup-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-18",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 6},
+          {"node_id": "esxi-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-19",
+        "nodes": [
+          {"node_id": "esxi-01", "port_number": 1},
+          {"node_id": "vcenter-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-20",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 7},
+          {"node_id": "jump-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-21",
+        "nodes": [
+          {"node_id": "sw-core", "port_number": 8},
+          {"node_id": "siem-01", "port_number": 0}
+        ]
+      },
+      {
+        "link_id": "link-22",
+        "nodes": [
+          {"node_id": "dc-01", "port_number": 1},
+          {"node_id": "exchange-01", "port_number": 1}
+        ],
+        "_comment": "AD integration"
+      },
+      {
+        "link_id": "link-23",
+        "nodes": [
+          {"node_id": "dc-01", "port_number": 2},
+          {"node_id": "file-01", "port_number": 1}
+        ]
+      }
+    ]
+  }
+}

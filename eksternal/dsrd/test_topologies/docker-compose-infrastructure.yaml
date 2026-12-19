@@ -1,0 +1,285 @@
+version: "3.8"
+
+networks:
+  dmz:
+    ipam:
+      config:
+        - subnet: 10.0.1.0/24
+
+  monitoring:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.2.0/24
+
+  mail:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.3.0/24
+
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.0.10.0/24
+
+services:
+
+
+  gitlab:
+    image: gitlab/gitlab-ce:15.11.0-ce.0
+    hostname: gitlab
+    restart: unless-stopped
+    networks:
+      - dmz
+      - internal
+    ports:
+      - "80:80"
+      - "443:443"
+      - "2222:22"
+    volumes:
+      - gitlab-config:/etc/gitlab
+      - gitlab-logs:/var/log/gitlab
+      - gitlab-data:/var/opt/gitlab
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'https://gitlab.local'
+    shm_size: '256m'
+
+
+  cacti:
+    image: smcline06/cacti:1.2.11
+    hostname: cacti
+    restart: unless-stopped
+    networks:
+      - dmz
+      - monitoring
+      - mail
+    ports:
+      - "8080:80"
+      - "9443:443"
+    environment:
+      DB_NAME: cacti_master
+      DB_USER: cactiuser
+      DB_PASS: cactipassword
+      DB_HOST: cacti-db
+      DB_PORT: "3306"
+      DB_ROOT_PASS: rootpassword
+      INITIALIZE_DB: "1"
+      TZ: Europe/Bucharest
+    volumes:
+      - cacti-data:/cacti
+      - cacti-spine:/spine
+      - cacti-backups:/backups
+    depends_on:
+      cacti-db:
+        condition: service_healthy
+
+  cacti-db:
+    image: mariadb:10.3
+    hostname: cacti-db
+    restart: unless-stopped
+    networks:
+      - monitoring
+    command:
+      - mysqld
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_connections=200
+      - --max_heap_table_size=128M
+      - --max_allowed_packet=32M
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: cacti_master
+      MYSQL_USER: cactiuser
+      MYSQL_PASSWORD: cactipassword
+    volumes:
+      - cacti-db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  grafana:
+    image: grafana/grafana:9.5.0
+    hostname: grafana
+    restart: unless-stopped
+    networks:
+      - monitoring
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    hostname: prometheus
+    restart: unless-stopped
+    networks:
+      - monitoring
+    volumes:
+      - prometheus-data:/prometheus
+
+
+  zimbra:
+    image: jorgedlcruz/zimbra:latest
+    hostname: mail.company.local
+    restart: on-failure
+    networks:
+      - mail
+      - internal
+    ports:
+      - "25:25"
+      - "587:587"
+      - "993:993"
+      - "8443:8443"
+      - "7071:7071"
+    environment:
+      PASSWORD: Zimbra2024
+
+  dev-01:
+    image: ubuntu:22.04
+    hostname: dev-01
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-02:
+    image: ubuntu:22.04
+    hostname: dev-02
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-03:
+    image: ubuntu:22.04
+    hostname: dev-03
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-04:
+    image: node:20-alpine
+    hostname: dev-04
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-05:
+    image: python:3.11-slim
+    hostname: dev-05
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-06:
+    image: golang:1.21-alpine
+    hostname: dev-06
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-07:
+    image: ruby:3.2-alpine
+    hostname: dev-07
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-08:
+    image: php:8.2-fpm
+    hostname: dev-08
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-09:
+    image: eclipse-temurin:17-jdk
+    hostname: dev-09
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+  dev-10:
+    image: rust:1.72-alpine
+    hostname: dev-10
+    command: sleep infinity
+    restart: unless-stopped
+    networks:
+      - internal
+
+
+  jenkins:
+    image: jenkins/jenkins:2.440.3-lts
+    hostname: jenkins
+    restart: unless-stopped
+    networks:
+      - internal
+    ports:
+      - "8081:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+
+  postgres:
+    image: postgres:16
+    hostname: postgres
+    restart: unless-stopped
+    networks:
+      - internal
+    environment:
+      POSTGRES_PASSWORD: secretpass
+      POSTGRES_DB: app
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7.2-alpine
+    hostname: redis
+    restart: unless-stopped
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  vault:
+    image: hashicorp/vault:1.15
+    hostname: vault
+    restart: unless-stopped
+    networks:
+      - internal
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: devtoken
+    cap_add:
+      - IPC_LOCK
+
+volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:
+  cacti-data:
+  cacti-spine:
+  cacti-backups:
+  cacti-db-data:
+  grafana-data:
+  prometheus-data:
+  jenkins-data:
+  postgres-data:

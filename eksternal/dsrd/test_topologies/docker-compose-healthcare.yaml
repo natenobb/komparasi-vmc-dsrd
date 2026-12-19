@@ -1,0 +1,141 @@
+
+
+version: "3.8"
+
+networks:
+  dmz:
+    driver: bridge
+  app-zone:
+    driver: bridge
+  integration:
+    driver: bridge
+  data-zone:
+    driver: bridge
+  mgmt:
+    driver: bridge
+
+services:
+ 
+  nginx:
+    image: nginx:1.25
+    ports:
+      - "443:443"
+    networks:
+      - dmz
+      - app-zone
+
+  tomcat:
+    image: tomcat:10.1
+    ports:
+      - "8443:8443"
+    networks:
+      - dmz
+      - app-zone
+
+  # === Application Zone ===
+  django:
+    image: python:3.12-slim
+    networks:
+      - app-zone
+      - data-zone
+
+  php:
+    image: php:8.2-fpm
+    networks:
+      - app-zone
+      - data-zone
+
+  ruby:
+    image: ruby:3.3
+    networks:
+      - app-zone
+      - data-zone
+
+  keycloak:
+    image: keycloak/keycloak:22.0
+    networks:
+      - app-zone
+      - data-zone
+
+  golang:
+    image: golang:1.21
+    networks:
+      - app-zone
+      - integration
+
+  # === Integration Layer ===
+  rabbitmq:
+    image: rabbitmq:3.12-management
+    networks:
+      - integration
+      - app-zone
+
+  kafka:
+    image: apache/kafka:3.6.1
+    networks:
+      - integration
+      - data-zone
+
+  activemq:
+    image: apache/activemq-artemis:2.31.2
+    networks:
+      - integration
+      - data-zone
+
+  # === Data Zone (targets — PHI/sensitive data) ===
+  postgres:
+    image: postgres:16
+    networks:
+      - data-zone
+
+  mariadb:
+    image: mariadb:11.2
+    networks:
+      - data-zone
+
+  mongodb:
+    image: mongo:7.0
+    networks:
+      - data-zone
+
+  redis:
+    image: redis:7.2
+    networks:
+      - data-zone
+      - app-zone
+
+  elasticsearch:
+    image: elasticsearch:8.11.0
+    networks:
+      - data-zone
+      - mgmt
+
+  vault:
+    image: hashicorp/vault:1.15
+    networks:
+      - data-zone
+      - app-zone
+
+  # === Management Zone ===
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    networks:
+      - mgmt
+      - app-zone
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    networks:
+      - mgmt
+      - dmz
+
+  cacti:
+    image: cacti/cacti:1.2.26
+    networks:
+      - mgmt
+      - app-zone
+
+  zabbix:
+    image: zabbix/zabbix-server-mysql:6.4-alpine
+    networks:
+      - mgmt
