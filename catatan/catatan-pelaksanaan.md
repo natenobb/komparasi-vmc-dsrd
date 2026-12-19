@@ -1,8 +1,11 @@
 # Catatan Pelaksanaan
 
-## Fase 2 – Penyiapan Repositori Penelitian
+## Penyiapan Repositori Penelitian
 - Tanggal: -
+- Commit: 41b70ca (repositori dibuat); bf38f3d (struktur folder, salinan kode DSRD, requirements.txt)
 - Repositori dibuat dengan folder skrip, data/mentah, data/beku, hasil, catatan, dan eksternal.
-- Kode DSRD disalin dari https://github.com/IulianX/dsrd pada commit (isi baris dari eksternal/dsrd-commit.txt), tanpa perubahan, beserta berkas LICENSE (MIT).
-- Jumlah berkas Python kode DSRD: 13.
-- Python: (3.14.7); pustaka sesuai requirements.txt.
+- Kode DSRD disalin tanpa perubahan dari https://github.com/IulianX/dsrd pada commit
+  4bdf31872016da25e7155e9077adcef84197ba89 (20 April 2026, 15:11:40 UTC), beserta berkas LICENSE (MIT).
+- Isi salinan: 26 berkas, termasuk 13 berkas Python dan seluruh berkas topologi uji.
+- Pustaka dikunci pada requirements.txt sesuai Tabel 3.8 naskah. Virtual environment (Python 3.14.7)
+  belum dibuat; dijadwalkan pada awal Fase 2.
